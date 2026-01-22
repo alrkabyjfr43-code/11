@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="إنجاز">
+  <title>✨ إنجاز • مدير المهام الذكي الفائق</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>⚡</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%236366f1' width='180' height='180'/><text x='90' y='120' font-size='100' text-anchor='middle' fill='white' font-family='system-ui'>⚡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+  <div class="app-container">
+    <!-- Sidebar ممتاز -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <div class="logo-icon-glow">⚡</div>
+        <div>
+          <h1 class="logo-text">إنجاز</h1>
+          <p class="logo-subtitle">Pro v3.0</p>
+        </div>
+      </div>
+
+      <div class="search-box-sidebar">
+        <input type="text" id="search-input" placeholder="🔍 ابحث عن مهمة..." class="search-input">
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-item active" data-view="dashboard">📊 لوحة التحكم</div>
+        <div class="nav-item" data-view="kanban">📋 المهام</div>
+        <div class="nav-item" data-view="analytics">📈 الإحصائيات</div>
+        <div class="nav-item" data-view="focus">🎯 التركيز</div>
+      </nav>
+
+      <div class="quick-stats">
+        <div class="stat-item">
+          <span class="stat-label">اليوم</span>
+          <span class="stat-value" id="today-count">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">متأخرة</span>
+          <span class="stat-value overdue" id="overdue-count">0</span>
+        </div>
+      </div>
+
+      <div class="user-profile">
+        <div class="avatar-fancy">👨‍💻</div>
+        <div class="user-info">
+          <p class="user-name">مرحباً بك</p>
+          <p class="user-level">مدير محترف 🏆</p>
+        </div>
+      </div>
+
+      <div class="theme-toggle">
+        <button id="theme-btn" class="theme-btn" title="تبديل الوضع">🌙</button>
+      </div>
+    </aside>
+
+    <!-- Main Content ممتاز -->
+    <main class="main-area">
+      <header class="top-bar">
+        <div class="header-titles">
+          <h2 class="view-title" id="view-title">مرحباً</h2>
+          <p class="view-subtitle" id="view-subtitle">احقق أحلامك خطوة بخطوة</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" id="filter-btn" title="تصفية">🔽</button>
+          <button class="btn-icon" id="sort-btn" title="ترتيب">↕️</button>
+          <button class="btn-primary" id="add-btn">✨ مهمة جديدة</button>
+        </div>
+      </header>
+
+      <div id="content" class="content-area"></div>
+    </main>
+  </div>
+
+  <!-- Modal أجمل -->
+  <div id="modal" class="hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close-btn">✕</button>
+      <div class="modal-header-fancy">
+        <div class="modal-icon">🚀</div>
+        <h3 class="modal-title">مهمة جديدة</h3>
+      </div>
+      <form id="form" class="modal-form">
+        <div class="form-group">
+          <label>📝 عنوان المهمة</label>
+          <input type="text" id="inp-title" required placeholder="مثال: استعمار المريخ..." class="form-input">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>📂 الفئة</label>
+            <select id="inp-cat" class="form-input">
+              <option value="work">📋 عمل</option>
+              <option value="personal">👤 شخصي</option>
+              <option value="study">🎓 دراسة</option>
+              <option value="health">💪 صحة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🎯 الأولوية</label>
+            <select id="inp-pri" class="form-input">
+              <option value="low">🟢 منخفضة</option>
+              <option value="medium" selected>🟡 عادية</option>
+              <option value="high">🔴 عالية</option>
+              <option value="critical">⚡ حرجة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>📅 الموعد</label>
+          <input type="date" id="inp-date" class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>📝 الوصف (اختياري)</label>
+          <textarea id="inp-desc" placeholder="اكتب تفاصيل المهمة..." class="form-input" style="resize: none; height: 80px;"></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">💾 حفظ المهمة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="command-palette" class="hidden command-palette">
+    <div class="command-input-wrapper">
+      <input type="text" id="command-input" placeholder="⌘ اكتب أمر..." class="command-input">
+    </div>
+    <div id="command-list" class="command-list"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
