@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -8,13 +9,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="إنجاز">
   <title>✨ إنجاز • مدير المهام الذكي الفائق</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>⚡</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%236366f1' width='180' height='180'/><text x='90' y='120' font-size='100' text-anchor='middle' fill='white' font-family='system-ui'>⚡</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>⚡</text></svg>">
+  <link rel="apple-touch-icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%236366f1' width='180' height='180'/><text x='90' y='120' font-size='100' text-anchor='middle' fill='white' font-family='system-ui'>⚡</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="dark-mode">
   <div class="app-container">
     <!-- Sidebar ممتاز -->
@@ -70,8 +74,23 @@
           <p class="view-subtitle" id="view-subtitle">احقق أحلامك خطوة بخطوة</p>
         </div>
         <div class="header-actions">
-          <button class="btn-icon" id="filter-btn" title="تصفية">🔽</button>
-          <button class="btn-icon" id="sort-btn" title="ترتيب">↕️</button>
+          <div class="dropdown-wrapper">
+            <button class="btn-icon" id="filter-btn" title="تصفية">🔽</button>
+            <div id="filter-menu" class="dropdown-menu hidden">
+              <div class="dropdown-item" data-value="all">الكل</div>
+              <div class="dropdown-item" data-value="todo">الانتظار</div>
+              <div class="dropdown-item" data-value="progress">جاري العمل</div>
+              <div class="dropdown-item" data-value="done">مكتملة</div>
+            </div>
+          </div>
+          <div class="dropdown-wrapper">
+            <button class="btn-icon" id="sort-btn" title="ترتيب">↕️</button>
+            <div id="sort-menu" class="dropdown-menu hidden">
+              <div class="dropdown-item" data-value="recent">الأحدث</div>
+              <div class="dropdown-item" data-value="date">التاريخ</div>
+              <div class="dropdown-item" data-value="priority">الأولوية</div>
+            </div>
+          </div>
           <button class="btn-primary" id="add-btn">✨ مهمة جديدة</button>
         </div>
       </header>
@@ -94,7 +113,7 @@
           <label>📝 عنوان المهمة</label>
           <input type="text" id="inp-title" required placeholder="مثال: استعمار المريخ..." class="form-input">
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label>📂 الفئة</label>
@@ -123,7 +142,8 @@
 
         <div class="form-group">
           <label>📝 الوصف (اختياري)</label>
-          <textarea id="inp-desc" placeholder="اكتب تفاصيل المهمة..." class="form-input" style="resize: none; height: 80px;"></textarea>
+          <textarea id="inp-desc" placeholder="اكتب تفاصيل المهمة..." class="form-input"
+            style="resize: none; height: 80px;"></textarea>
         </div>
 
         <button type="submit" class="btn-submit">💾 حفظ المهمة</button>

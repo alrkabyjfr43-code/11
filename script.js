@@ -8,7 +8,7 @@ const DeviceInfo = {
   isMobile: /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent),
   isIOS: /iPad|iPhone|iPod/.test(navigator.userAgent),
   isAndroid: /Android/.test(navigator.userAgent),
-  
+
   getDeviceType() {
     if (window.innerWidth < 480) return 'small-mobile';
     if (window.innerWidth < 768) return 'mobile';
@@ -37,7 +37,7 @@ const PWA = {
 // ======== STORAGE SYSTEM ========
 const Store = {
   key: 'injaz_pro_tasks',
-  
+
   get() {
     try {
       const data = localStorage.getItem(this.key);
@@ -47,7 +47,7 @@ const Store = {
       return [];
     }
   },
-  
+
   set(tasks) {
     try {
       localStorage.setItem(this.key, JSON.stringify(tasks));
@@ -55,7 +55,7 @@ const Store = {
       console.error('خطأ في حفظ البيانات:', e);
     }
   },
-  
+
   add(task) {
     const tasks = this.get();
     const newTask = {
@@ -68,7 +68,7 @@ const Store = {
     this.set(tasks);
     return newTask;
   },
-  
+
   update(id, updates) {
     const tasks = this.get();
     const idx = tasks.findIndex(t => t.id === id);
@@ -78,7 +78,7 @@ const Store = {
     }
     return tasks;
   },
-  
+
   delete(id) {
     const tasks = this.get().filter(t => t.id !== id);
     this.set(tasks);
@@ -94,11 +94,11 @@ const Toast = {
     toast.className = `toast ${type}`;
     toast.innerHTML = `<span>${message}</span>`;
     container.appendChild(toast);
-    
+
     if (DeviceInfo.isMobile && navigator.vibrate) {
       navigator.vibrate(type === 'error' ? [50, 30, 50] : 30);
     }
-    
+
     setTimeout(() => {
       toast.style.animation = 'slideOutRight 0.3s ease';
       setTimeout(() => toast.remove(), 300);
@@ -111,20 +111,20 @@ const ThemeManager = {
   init() {
     const btn = document.getElementById('theme-btn');
     const isDark = localStorage.getItem('theme') !== 'light';
-    
+
     if (!isDark) {
       document.body.classList.add('light-mode');
       btn.textContent = '☀️';
     }
-    
+
     btn.addEventListener('click', () => this.toggle());
   },
-  
+
   toggle() {
     const body = document.body;
     const btn = document.getElementById('theme-btn');
     body.classList.toggle('light-mode');
-    
+
     const isLight = body.classList.contains('light-mode');
     localStorage.setItem('theme', isLight ? 'light' : 'dark');
     btn.textContent = isLight ? '☀️' : '🌙';
@@ -136,21 +136,21 @@ const ThemeManager = {
 const Gestures = {
   startX: 0,
   startY: 0,
-  
+
   init() {
     const content = document.getElementById('content');
-    
+
     content.addEventListener('touchstart', (e) => {
       this.startX = e.touches[0].clientX;
       this.startY = e.touches[0].clientY;
     }, { passive: true });
-    
+
     content.addEventListener('touchend', (e) => {
       const endX = e.changedTouches[0].clientX;
       const endY = e.changedTouches[0].clientY;
       const diffX = this.startX - endX;
       const diffY = this.startY - endY;
-      
+
       if (Math.abs(diffX) > Math.abs(diffY)) {
         if (diffX > 50) {
           this.swipeColumn(1);
@@ -160,7 +160,7 @@ const Gestures = {
       }
     }, { passive: true });
   },
-  
+
   swipeColumn(direction) {
     const wrapper = document.querySelector('.kanban-wrapper');
     if (wrapper) {
@@ -187,7 +187,7 @@ const App = {
     this.render();
     ThemeManager.init();
     this.setupKeyboardShortcuts();
-    
+
     if (DeviceInfo.isMobile) {
       Gestures.init();
       PWA.init();
@@ -196,10 +196,10 @@ const App = {
 
   setupAllEvents() {
     const self = this;
-    
+
     // Navigation
     document.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('click', function() {
+      item.addEventListener('click', function () {
         document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
         this.classList.add('active');
         self.view = this.dataset.view;
@@ -240,17 +240,43 @@ const App = {
     // Filter & Sort buttons
     const filterBtn = document.getElementById('filter-btn');
     const sortBtn = document.getElementById('sort-btn');
-    
+
     if (filterBtn) {
       filterBtn.addEventListener('click', () => self.showFilterMenu());
     }
-    
+
     if (sortBtn) {
       sortBtn.addEventListener('click', () => self.showSortMenu());
     }
 
     // Delegate card events
     document.addEventListener('click', (e) => self.handleCardEvents(e));
+
+    // Dropdown Items
+    document.querySelectorAll('.dropdown-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const parentId = item.parentElement.id;
+        const val = item.dataset.value;
+
+        if (parentId === 'filter-menu') {
+          self.filter = val;
+          Toast.show(`تصفية: ${item.textContent}`, 'success');
+        } else if (parentId === 'sort-menu') {
+          self.sortBy = val;
+          Toast.show(`ترتيب: ${item.textContent}`, 'success');
+        }
+
+        self.render();
+        item.parentElement.classList.add('hidden');
+      });
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown-wrapper')) {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+      }
+    });
   },
 
   setupKeyboardShortcuts() {
@@ -276,7 +302,7 @@ const App = {
   handleFormSubmit(e) {
     e.preventDefault();
     const title = document.getElementById('inp-title').value.trim();
-    
+
     if (!title) {
       Toast.show('❌ أدخل عنوان المهمة', 'error');
       return;
@@ -373,7 +399,7 @@ const App = {
 
     // Filter by search
     if (this.searchTerm) {
-      tasks = tasks.filter(t => 
+      tasks = tasks.filter(t =>
         t.title.toLowerCase().includes(this.searchTerm) ||
         t.description.toLowerCase().includes(this.searchTerm)
       );
@@ -399,7 +425,7 @@ const App = {
     const tasks = Store.get();
     const today = new Date().toISOString().split('T')[0];
     const todayCount = tasks.filter(t => t.dueDate === today && t.status !== 'done').length;
-    
+
     const overdue = tasks.filter(t => {
       const dueDate = t.dueDate;
       return dueDate && dueDate < today && t.status !== 'done';
@@ -411,7 +437,7 @@ const App = {
 
   render() {
     const content = document.getElementById('content');
-    
+
     if (this.view === 'dashboard') {
       this.renderDashboard(content);
     } else if (this.view === 'kanban') {
@@ -442,9 +468,9 @@ const App = {
     const completed = tasks.filter(t => t.status === 'done');
     const inProgress = tasks.filter(t => t.status === 'progress');
     const highPriority = tasks.filter(t => (t.priority === 'high' || t.priority === 'critical') && t.status !== 'done');
-    
+
     const completionRate = tasks.length ? Math.round((completed.length / tasks.length) * 100) : 0;
-    
+
     el.innerHTML = `
       <div class="bento-grid">
         <div class="bento-card"><h3>📊 المجموع</h3><p>${tasks.length}</p></div>
@@ -488,7 +514,7 @@ const App = {
     const tasks = Store.get();
     const byCategory = {};
     const byPriority = {};
-    
+
     tasks.forEach(t => {
       byCategory[t.category] = (byCategory[t.category] || 0) + 1;
       byPriority[t.priority] = (byPriority[t.priority] || 0) + 1;
@@ -498,15 +524,15 @@ const App = {
       <div class="analytics-grid">
         <div class="stat-card">
           <h3>📂 الفئات</h3>
-          ${Object.entries(byCategory).map(([cat, count]) => 
-            `<div style="padding: 0.5rem 0; display: flex; justify-content: space-between;"><span>${cat}</span><strong>${count}</strong></div>`
-          ).join('')}
+          ${Object.entries(byCategory).map(([cat, count]) =>
+      `<div style="padding: 0.5rem 0; display: flex; justify-content: space-between;"><span>${cat}</span><strong>${count}</strong></div>`
+    ).join('')}
         </div>
         <div class="stat-card">
           <h3>🎯 الأولويات</h3>
-          ${Object.entries(byPriority).map(([pri, count]) => 
-            `<div style="padding: 0.5rem 0; display: flex; justify-content: space-between;"><span>${pri}</span><strong>${count}</strong></div>`
-          ).join('')}
+          ${Object.entries(byPriority).map(([pri, count]) =>
+      `<div style="padding: 0.5rem 0; display: flex; justify-content: space-between;"><span>${pri}</span><strong>${count}</strong></div>`
+    ).join('')}
         </div>
       </div>
     `;
@@ -514,7 +540,7 @@ const App = {
 
   renderFocusMode(el) {
     const tasks = Store.get().filter(t => (t.priority === 'high' || t.priority === 'critical') && t.status !== 'done');
-    
+
     if (tasks.length === 0) {
       el.innerHTML = `<div style="text-align: center; padding: 2rem;"><p style="font-size: 3rem; margin-bottom: 1rem;">🎉</p><h2>بلا مهام حرجة!</h2></div>`;
       return;
@@ -536,7 +562,7 @@ const App = {
   createCard(task) {
     const isDone = task.status === 'done';
     const isOverdue = task.dueDate && task.dueDate < new Date().toISOString().split('T')[0] && !isDone;
-    
+
     return `
       <div class="kanban-card card-${task.priority}" data-id="${task.id}" draggable="true">
         <div class="card-top">
@@ -600,15 +626,79 @@ const App = {
   },
 
   showCommandPalette() {
-    // Disabled on mobile
+    const palette = document.getElementById('command-palette');
+    const input = document.getElementById('command-input');
+    const list = document.getElementById('command-list');
+
+    // Commands List
+    const commands = [
+      { icon: '✨', text: 'مهمة جديدة', action: () => this.openModal() },
+      { icon: '🌙', text: 'تبديل المظهر', action: () => ThemeManager.toggle() },
+      { icon: '📊', text: 'لوحة التحكم', action: () => { this.view = 'dashboard'; this.render(); } },
+      { icon: '📋', text: 'كانبان', action: () => { this.view = 'kanban'; this.render(); } },
+      { icon: '📈', text: 'الإحصائيات', action: () => { this.view = 'analytics'; this.render(); } },
+      { icon: '🎯', text: 'وضع التركيز', action: () => { this.view = 'focus'; this.render(); } }
+    ];
+
+    const renderList = (term = '') => {
+      list.innerHTML = commands
+        .filter(c => c.text.includes(term))
+        .map((c, i) => `
+          <div class="command-item" data-index="${i}">
+            <span style="margin-left: 10px; font-size: 1.2rem;">${c.icon}</span>
+            <span style="font-weight: 600;">${c.text}</span>
+          </div>
+        `).join('');
+
+      list.querySelectorAll('.command-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const cmd = commands.find(c => c.text === item.innerText.trim()); // simple match
+          // Better to use index from map if possible, but let's regenerate for safety or use closure
+          // Re-mapping based on filter might mess up index if not careful.
+          // actually let's just lookup by text or better, re-find.
+          // Since I used data-index from the filtered list, I need to know which command that corresponds to if I used index.
+          // But wait, the filter returns a subset. The index 'i' in map is the index within the SUBSET.
+          // So commands[i] would be wrong if filtered.
+
+          // Correct approach:
+          const clickedText = item.querySelector('span:last-child').innerText;
+          const command = commands.find(c => c.text === clickedText);
+          if (command) command.action();
+
+          palette.classList.add('hidden');
+        });
+      });
+    };
+
+    if (palette.classList.contains('hidden')) {
+      palette.classList.remove('hidden');
+      input.value = '';
+      input.focus();
+      renderList();
+
+      input.oninput = (e) => renderList(e.target.value);
+
+      // Close on backdrop click (if clicking purely on palette background, not children)
+      palette.onclick = (e) => {
+        if (e.target === palette) palette.classList.add('hidden');
+      };
+    } else {
+      palette.classList.add('hidden');
+    }
   },
 
   showFilterMenu() {
-    Toast.show('قريباً', 'success', 1500);
+    const menu = document.getElementById('filter-menu');
+    const isHidden = menu.classList.contains('hidden');
+    document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+    if (isHidden) menu.classList.remove('hidden');
   },
 
   showSortMenu() {
-    Toast.show('قريباً', 'success', 1500);
+    const menu = document.getElementById('sort-menu');
+    const isHidden = menu.classList.contains('hidden');
+    document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+    if (isHidden) menu.classList.remove('hidden');
   },
 
   escape(str) {
